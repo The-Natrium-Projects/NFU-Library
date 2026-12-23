@@ -223,21 +223,34 @@ public class EntityTimerComponent<T extends Entity> extends EntityComponentBase<
 
     /**
      * Add a delayed-action timer.
+     * @param id Unique identifier for this timer.
      * @param action Action to invoke.
      * @param ticks Period in ticks for each loop.
      * @param loopCount Overall loops before termination.
      * @param infiniteLoop If true, the timer will keep running and never terminate until manually removed.
      * @param runImmediately If true, the action will be invoked immediately. Note that this option will not reduce the loop amount, and the action will be invoked for overall n+1 times.
-     * @return A randomly-generated UUID for accessing this timer.
      */
-    public UUID addDelayedAction(Runnable action, int ticks, int loopCount, boolean infiniteLoop, boolean runImmediately) {
+    public void addDelayedAction(UUID id, Runnable action, int ticks, int loopCount, boolean infiniteLoop, boolean runImmediately) {
         if (ticks <= 0) throw new IllegalArgumentException("Ticks must be positive");
         if (loopCount <= 0) throw new IllegalArgumentException("Loop count must be positive");
-        UUID id = UUID.randomUUID();
         this.delayedActionTimers.put(id, new Tuple2<>(action, new Timer(ticks, infiniteLoop, loopCount, false)));
         if (runImmediately) {
             action.run();
         }
+    }
+
+    /**
+     * Add a delayed-action timer with random ID.
+     * @param action Action to invoke.
+     * @param ticks Period in ticks for each loop.
+     * @param loopCount Overall loops before termination.
+     * @param infiniteLoop If true, the timer will keep running and never terminate until manually removed.
+     * @param runImmediately If true, the action will be invoked immediately. Note that this option will not reduce the loop amount, and the action will be invoked for overall n+1 times.
+     * @return Random-generated ID for this timer.
+     */
+    public UUID addDelayedAction(Runnable action, int ticks, int loopCount, boolean infiniteLoop, boolean runImmediately) {
+        UUID id = UUID.randomUUID();
+        this.addDelayedAction(id, action, ticks, loopCount, infiniteLoop, runImmediately);
         return id;
     }
 
